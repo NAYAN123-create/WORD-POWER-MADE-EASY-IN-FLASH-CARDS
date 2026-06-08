@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Power Made Easy - Session 1</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7f6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        color: #333;
+    }
+    h2 { margin-bottom: 5px; }
+    p.subtitle { color: #666; margin-bottom: 20px; }
+    
+    .flashcard-container {
+        perspective: 1000px;
+        width: 320px;
+        height: 400px;
+        margin-bottom: 20px;
+    }
+    
+    .flashcard {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        cursor: pointer;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        border-radius: 15px;
+    }
+    
+    .flashcard.is-flipped {
+        transform: rotateY(180deg);
+    }
+    
+    .card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        padding: 20px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+    
+    .card-front {
+        background-color: #ffffff;
+        color: #2c3e50;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    
+    .card-back {
+        background-color: #2c3e50;
+        color: #ffffff;
+        transform: rotateY(180deg);
+    }
+
+    .card-back .root {
+        color: #1abc9c;
+        font-weight: bold;
+        margin-bottom: 15px;
+        font-size: 18px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .card-back .definition {
+        font-size: 18px;
+        line-height: 1.5;
+    }
+    
+    .controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: #3498db;
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    button:hover { background-color: #2980b9; }
+    button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+    
+    .progress {
+        font-size: 16px;
+        font-weight: bold;
+        min-width: 80px;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+    <h2>Word Power - Session 1</h2>
+    <p class="subtitle">Click the card to flip!</p>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="card">
+            <div class="card-face card-front" id="card-front-text">
+                Word
+            </div>
+            <div class="card-face card-back">
+                <div class="root" id="card-root-text">Root</div>
+                <div class="definition" id="card-def-text">Definition</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevCard()">Previous</button>
+        <div class="progress" id="progress-text">1 / 10</div>
+        <button id="nextBtn" onclick="nextCard()">Next</button>
+    </div>
+
+<script>
+    const flashcards = [
+        { word: "Egoist", root: "Root: Ego (I / Self)", def: "A selfish person who only looks out for their own benefit and self-advancement." },
+        { word: "Egotist", root: "Root: Ego (I / Self)", def: "Constantly talks about themselves; believes they are better and more talented than others." },
+        { word: "Altruist", root: "Root: Alter (Other / All)", def: "Deeply interested in the welfare of others; dedicates themselves to helping mankind." },
+        { word: "Introvert", root: "Root: Intro (Inside)", def: "A shy individual who turns their thoughts inward and prefers not to share feelings." },
+        { word: "Extrovert", root: "Root: Extro (Outside)", def: "A highly friendly, outgoing person who readily shares thoughts and mingles easily." },
+        { word: "Ambivert", root: "Root: Ambi (Both)", def: "Possesses traits of both introverts and extroverts; adapts behavior to the situation." },
+        { word: "Misanthrope", root: "Roots: Misein (Hate) + Anthropos (Mankind)", def: "A person who hates humans." },
+        { word: "Misogynist", root: "Roots: Misein (Hate) + Gyne (Woman)", def: "A person who hates women." },
+        { word: "Misogamist", root: "Roots: Misein (Hate) + Gamos (Marriage)", def: "A person who actively hates and avoids marriage." },
+        { word: "Ascetic", root: "Root: Asketes (Monk/Hermit)", def: "Leads an extremely simple, monk-like life, abstaining from luxury and physical pleasures." }
+    ];
+
+    let currentIndex = 0;
+    const cardElement = document.getElementById('card');
+    
+    function updateCard() {
+        // Remove flip class so it always shows front when moving to new card
+        cardElement.classList.remove('is-flipped');
+        
+        // Wait a tiny bit for the flip animation to reset before changing text
+        setTimeout(() => {
+            document.getElementById('card-front-text').innerText = flashcards[currentIndex].word;
+            document.getElementById('card-root-text').innerText = flashcards[currentIndex].root;
+            document.getElementById('card-def-text').innerText = flashcards[currentIndex].def;
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${flashcards.length}`;
+            
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === flashcards.length - 1;
+        }, 150);
+    }
+
+    function flipCard() {
+        cardElement.classList.toggle('is-flipped');
+    }
+
+    function nextCard() {
+        if (currentIndex < flashcards.length - 1) {
+            currentIndex++;
+            updateCard();
+        }
+    }
+
+    function prevCard() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateCard();
+        }
+    }
+
+    // Initialize the first card
+    updateCard();
+</script>
+</body>
+</html>
